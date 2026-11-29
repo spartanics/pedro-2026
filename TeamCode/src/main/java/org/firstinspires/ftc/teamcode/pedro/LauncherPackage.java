@@ -165,7 +165,7 @@ public class LauncherPackage {
                 //rotating(),
                 launching(),
                 feeding(),
-                waitMs(20000),
+                waitMs(2000),
                 stopLaunching(),
                 stopFeeding()
         );

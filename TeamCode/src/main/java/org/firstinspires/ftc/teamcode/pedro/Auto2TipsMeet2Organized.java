@@ -101,7 +101,7 @@ public class Auto2TipsMeet2Organized extends LinearOpMode {
                         launcher.autoTotalLaunch(),
                         intake.armDown(),
 
-
+                        follow(follower, backupShootBask2()),
 
                         intake.runIntakeFor(2),
                         parallel(
