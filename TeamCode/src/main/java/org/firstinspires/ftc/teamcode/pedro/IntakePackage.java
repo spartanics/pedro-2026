@@ -99,7 +99,7 @@ public class IntakePackage {
                 .setExecute(() -> {
                 })
                 .setDone(() -> {
-                    return flowerLeft.getPosition() >= 0.8 && flowerRight.getPosition() >= 0.8; //flower.getPosition() <= 0.2 && flower.getPosition() >= 0;
+                    return flowerLeft.getPosition() >= 0.3 && flowerRight.getPosition() >= 0.3; //flower.getPosition() <= 0.2 && flower.getPosition() >= 0;
                 })
                 .setEnd((endCondition) -> {
                     //flower.setPosition(0);

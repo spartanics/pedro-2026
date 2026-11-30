@@ -30,16 +30,17 @@ public class Auto2TipsMeet2NoSeeAprilTag extends LinearOpMode {
 
 
     //BestPath points
+
     private final Pose start = poseFactory.of(9.9262, 22.9026, 90);
-    private final Pose flower1 = poseFactory.of(10.0504, 46.4318, 180);
+    private final Pose flower1 = poseFactory.of(21.1031, 47.0528, 180);
     private final Pose flower1Control1 = poseFactory.of(27.4426, 36.983, 0);
-    private final Pose flower2Start = poseFactory.of(10.0504, 46.4318, 180);
-    private final Pose flower2 = poseFactory.of(57.6633, 120.6791, 90);
+    private final Pose flower2Start = poseFactory.of(21.1031, 47.0528, 180);
+    private final Pose flower2 = poseFactory.of(57.2907, 120.6791, 90);
     private final Pose flower2Control1 = poseFactory.of(35.7664, 50.5537, 0);
-    private final Pose flower2Control2 = poseFactory.of(21.2183, 119.8775, 0);
-    private final Pose point3Start = poseFactory.of(57.6633, 120.6791, 90);
-    private final Pose point3 = poseFactory.of(47.4543, 129.3985, 90);
-    private final Pose parkStart = poseFactory.of(47.4543, 129.3985, 90);
+    private final Pose flower2Control2 = poseFactory.of(10.9107, 118.0146, 0);
+    private final Pose point3Start = poseFactory.of(57.2907, 120.6791, 90);
+    private final Pose point3 = poseFactory.of(47.2059, 123.9342, 90);
+    private final Pose parkStart = poseFactory.of(47.2059, 123.9342, 90);
     private final Pose park = poseFactory.of(9.5619, 124.6305, 0);
     private final Pose parkControl1 = poseFactory.of(27.402, 118.4699, 0);
 
