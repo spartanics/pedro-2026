@@ -24,7 +24,6 @@ Credit to @Windwoes (https://github.com/Windwoes).
 package org.firstinspires.ftc.teamcode.pedro;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerImpl;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerNotifier;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerImpl;
