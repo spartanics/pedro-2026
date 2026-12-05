@@ -20,7 +20,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Constants {
 
 
-    enum TeleopMode {
+    public enum TeleopMode {
         BLUE,
         RED,
         NOT_SET
