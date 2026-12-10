@@ -191,6 +191,20 @@ public class LauncherPackage {
                 });
     }
 
+    public Command xPressed(boolean xWasPressed) {
+        return Command.build()
+                .setStart(() -> {
+                    // executed on start
+                    //back_feed.setPower(0);
+                })
+                .setExecute(() -> {
+                })
+                .setDone(() -> {
+                    // return timer.
+                    return xWasPressed; //return true after 5s?
+                });
+    }
+
     public Command turretCorrecting(double x, double y, double rh) {
         return Command.build()
                 .setStart(() -> {
