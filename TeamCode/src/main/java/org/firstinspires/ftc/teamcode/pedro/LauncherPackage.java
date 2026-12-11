@@ -307,7 +307,7 @@ public class LauncherPackage {
         double pos = pollTurret.getPosition() + movement;
         pos = Math.max(Math.min(pos, 1), 0);
         pollTurret.setPosition(pos);
-        nectTurret.setPosition(pos);
+        nectTurret.setPosition(0.5);
 
 
         telemetry.addData("error: ", "%.2f", error);
