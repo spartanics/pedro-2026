@@ -152,6 +152,7 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        intake.setFlower();
 
         waitForStart();
         schedule(autoRoutine());

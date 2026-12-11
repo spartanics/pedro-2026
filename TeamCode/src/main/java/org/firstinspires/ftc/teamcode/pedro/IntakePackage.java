@@ -33,6 +33,11 @@ public class IntakePackage {
         this.telemetry = telemetry;
     }
 
+    public void setFlower() {
+        flowerLeft.setPosition(0.5);
+        flowerRight.setPosition(0.5);
+    }
+
     public void update() {
         intake.setPower(gamepad.right_trigger - gamepad.left_trigger); //Change to flower down, start intake?
         if(gamepad.rightBumperWasPressed()) {
