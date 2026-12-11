@@ -20,7 +20,9 @@ package org.firstinspires.ftc.teamcode.pedro;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
     @TeleOp(name = "DataloggerMotor", group = "Datalogging")
@@ -30,6 +32,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
         VoltageSensor battery;
 
         private DcMotorEx pollLauncher;
+        private DcMotorEx nectLauncher;
+        private DcMotor feeder;
 
     @Override
     public void runOpMode() throws InterruptedException
@@ -37,10 +41,14 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
         // Get devices from the hardwareMap.
         // If needed, change "Control Hub" to (e.g.) "Expansion Hub 1".
         pollLauncher = hardwareMap.get(DcMotorEx.class, "pollLauncher");
+        nectLauncher = hardwareMap.get(DcMotorEx.class, "nectLauncher");
+        feeder = hardwareMap.get(DcMotor.class, "feeder");
+        feeder.setDirection(DcMotorSimple.Direction.REVERSE);
         battery = hardwareMap.voltageSensor.get("Control Hub");
 
+
         // Initialize the datalog
-        datalog = new Datalog("datalog_04");
+        datalog = new Datalog("datalog_06");
 
         // You do not need to fill every field of the datalog
         // every time you call writeLine(); those fields will simply
@@ -52,12 +60,16 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
         telemetry.setMsTransmissionInterval(50);
 
+
         waitForStart();
 
         datalog.opModeStatus.set("RUNNING");
 
         for (int i = 0; opModeIsActive(); i++)
         {
+            pollLauncher.setVelocity(1545);
+            nectLauncher.setVelocity(1710);
+            feeder.setPower(0.9);
             // Note that the order in which we set datalog fields
             // does *not* matter! The order is configured inside
             // the Datalog class constructor.
@@ -66,7 +78,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
             datalog.battery.set(battery.getVoltage());
 
 
-                datalog.motorEncoder.set(pollLauncher.getVelocity());
+            datalog.pollMotorEncoder.set(pollLauncher.getVelocity());
+            datalog.nectMotorEncoder.set(nectLauncher.getVelocity());
 
             // The logged timestamp is taken when writeLine() is called.
             datalog.writeLine();
@@ -76,6 +89,9 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
             telemetry.addData("OpMode Status", datalog.opModeStatus);
             telemetry.addData("Loop Counter", datalog.loopCounter);
             telemetry.addData("Battery", datalog.battery);
+            telemetry.addData("Velocity of pollen", datalog.pollMotorEncoder);
+            telemetry.addData("Velocity of nectar", datalog.nectMotorEncoder);
+
 
             telemetry.update();
 
@@ -101,7 +117,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
         public Datalogger.GenericField opModeStatus = new Datalogger.GenericField("OpModeStatus");
         public Datalogger.GenericField loopCounter  = new Datalogger.GenericField("Loop Counter");
         public Datalogger.GenericField battery      = new Datalogger.GenericField("Battery");
-        public Datalogger.GenericField motorEncoder = new Datalogger.GenericField("pollTurret Velocity");
+        public Datalogger.GenericField pollMotorEncoder = new Datalogger.GenericField("pollLuancher Velocity");
+        public Datalogger.GenericField nectMotorEncoder = new Datalogger.GenericField("nectLauncher Velocity");
 
         public Datalog(String name)
         {
@@ -121,7 +138,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
                             opModeStatus,
                             loopCounter,
                             battery,
-                            motorEncoder
+                            pollMotorEncoder,
+                            nectMotorEncoder
                     )
                     .build();
         }

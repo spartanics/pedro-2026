@@ -28,8 +28,8 @@ public class LauncherPackage {
     private double pollenvelocity = 1545;
     private final double k_p = 0.00013;
     private final double k_pLarge = 0.00013;
-    private double goPercent = 0.9;
-    private double passPercent = 0.85;
+    private double launchPercent = 0.95;
+    private double stopFeedPercent = 0.92; //0.90
 
     private Gamepad gamepad;
 
@@ -132,8 +132,8 @@ public class LauncherPackage {
                 .setDone(() -> {
                     // return true to end the command
                     return (
-                            (pollLauncher.getVelocity() > goPercent * pollenvelocity)
-                                    && ((nectLauncher.getVelocity()) > goPercent * nectarvelocity)
+                            (pollLauncher.getVelocity() > launchPercent * pollenvelocity)
+                                    && ((nectLauncher.getVelocity()) > launchPercent * nectarvelocity)
                     );
                 });
     }
@@ -166,8 +166,8 @@ public class LauncherPackage {
                 .setDone(() -> {
                     // return timer.
                     return (
-                            (pollLauncher.getVelocity() <= passPercent * pollenvelocity)
-                                    || ((nectLauncher.getVelocity()) <= passPercent * pollenvelocity)
+                            (pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
+                                    || ((nectLauncher.getVelocity()) <= stopFeedPercent * pollenvelocity)
                     );
                 })
                 .setEnd(endCondition -> {
@@ -223,7 +223,8 @@ public class LauncherPackage {
         return
                 loop(sequential(
                         launching(),
-                        feeding()
+                        feeding(),
+                        waitMs(500)
                 ));
     }
 
