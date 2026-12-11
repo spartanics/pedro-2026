@@ -231,7 +231,7 @@ public class LauncherPackage {
         return sequential(
                 //rotating(),
                 deadline(
-                        waitMs(2000),
+                        waitMs(3000),
 
                         loop(sequential(
                                 launching(),
