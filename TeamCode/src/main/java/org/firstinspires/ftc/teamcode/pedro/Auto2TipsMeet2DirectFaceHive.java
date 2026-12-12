@@ -30,22 +30,23 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
 
 
     //BestPath points
+
     private final Pose start = poseFactory.of(10.1746, 25.138, 90);
-    private final Pose shootPose1 = poseFactory.of(58.9392, 24.4158, 90);
-    private final Pose flower1Start = poseFactory.of(58.9392, 24.4158, 90);
-    private final Pose flower1 = poseFactory.of(17.2533, 46.8044, 180);
+    private final Pose shootPose1 = poseFactory.of(57.7625, 25.3965, 90);
+    private final Pose flower1Start = poseFactory.of(57.7625, 25.3965, 90);
+    private final Pose flower1 = poseFactory.of(17.4494, 49.9423, 180);
     private final Pose flower1Control1 = poseFactory.of(27.4426, 36.983, 0);
-    private final Pose shootPose2Start = poseFactory.of(17.2533, 46.8044, 180);
-    private final Pose shootPose2 = poseFactory.of(58.16, 116.7051, 270);
+    private final Pose shootPose2Start = poseFactory.of(17.4494, 49.9423, 180);
+    private final Pose shootPose2 = poseFactory.of(58.16, 116.71, 270);
     private final Pose shootPose2Control1 = poseFactory.of(35.7664, 50.5537, 0);
     private final Pose shootPose2Control2 = poseFactory.of(13.3945, 127.8255, 0);
-    private final Pose flower2Start = poseFactory.of(58.16, 116.7051, 90);
+    private final Pose flower2Start = poseFactory.of(58.16, 116.71, 90);
     private final Pose flower2 = poseFactory.of(49.0747, 128.2266, 90);
     private final Pose shootPose3Start = poseFactory.of(49.0747, 128.2266, 90);
-    private final Pose shootPose3 = poseFactory.of(39.8361, 115.4719, 270);
-    private final Pose shootPose3Control1 = poseFactory.of(35.7974, 118.9787, 0);
-    private final Pose parkStart = poseFactory.of(39.8361, 115.4719, 0);
-    private final Pose park = poseFactory.of(9.6744, 125.5757, 0);
+    private final Pose shootPose3 = poseFactory.of(50.6226, 116.6486, 270);
+    private final Pose shootPose3Control1 = poseFactory.of(49.7219, 120.3515, 0);
+    private final Pose parkStart = poseFactory.of(50.6226, 116.6486, 0);
+    private final Pose park = poseFactory.of(9.6744, 118.7116, 0);
 
 
     //Backup path; Starting from flower
@@ -151,6 +152,7 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        intake.setFlowerUp();
 
         waitForStart();
         schedule(autoRoutine());

@@ -7,11 +7,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.ivy.Scheduler;
 
-import static com.pedropathing.ivy.commands.Commands.*;
-        import static com.pedropathing.ivy.groups.Groups.*;
-
 @TeleOp
-public class TeleYohan extends LinearOpMode {
+public class TeleMain extends LinearOpMode {
 
     LauncherPackage launcher;
     Aim aim;
@@ -40,6 +37,7 @@ public class TeleYohan extends LinearOpMode {
         launcher = new LauncherPackage(hardwareMap, gamepad1, telemetry, aim, teleopMode);
 
         intake = new IntakePackage(hardwareMap, gamepad1, telemetry);
+        intake.setFlowerUp();
         //Since the scheduler is static, we need to reset it before each OpMode
         //so commands don't carry over from one OpMode to the next
         Scheduler.reset();
