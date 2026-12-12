@@ -186,7 +186,10 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
     }
 
     public Path flower1() {
-        return Paths.curve(flower1Start, flower1Control1, flower1).linear(flower1Start, flower1);
+        return Paths.curve(flower1Start, flower1Control1, flower1).linear(flower1Start, flower1)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.5) // 50% max path speed for this path only
+                );
     }
 
     public Path shootPose2() {
