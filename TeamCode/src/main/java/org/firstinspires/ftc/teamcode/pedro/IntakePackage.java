@@ -34,8 +34,8 @@ public class IntakePackage {
     }
 
     public void setFlowerUp() {
-        flowerLeft.getController().pwmEnable();
-        flowerRight.getController().pwmEnable();
+        //flowerLeft.getController().pwmEnable();
+        //flowerRight.getController().pwmEnable();
         flowerLeft.setPosition(UP);
         flowerRight.setPosition(UP);
     }
@@ -43,17 +43,17 @@ public class IntakePackage {
     public void update() {
         intake.setPower(gamepad.right_trigger - gamepad.left_trigger); //Change to flower down, start intake?
         if(gamepad.rightBumperWasPressed()) {
-            flowerLeft.getController().pwmEnable();
-            flowerRight.getController().pwmEnable();
+//            flowerLeft.getController().pwmEnable();
+//            flowerRight.getController().pwmEnable();
             flowerLeft.setPosition(UP);
             flowerRight.setPosition(UP);
 
         } else if(gamepad.leftBumperWasPressed()) {
             flowerLeft.setPosition(DOWN);
             flowerRight.setPosition(DOWN);
-            waitMs(1000);
-            flowerLeft.getController().pwmDisable();
-            flowerRight.getController().pwmDisable();
+//            waitMs(1000);
+//            flowerLeft.getController().pwmDisable();
+//            flowerRight.getController().pwmDisable();
         }
 
         telemetry.addData("Intake Power", intake.getPower());
@@ -90,9 +90,9 @@ public class IntakePackage {
                     // executed on start
                     flowerLeft.setPosition(DOWN);
                     flowerRight.setPosition(DOWN);
-                    waitMs(1000);
-                    flowerLeft.getController().pwmDisable();
-                    flowerRight.getController().pwmDisable();
+//                    waitMs(1000);
+//                    flowerLeft.getController().pwmDisable();
+//                    flowerRight.getController().pwmDisable();
                 })
                 .setExecute(() -> {
                 })
@@ -109,8 +109,8 @@ public class IntakePackage {
         return Command.build()
                 .setStart(() -> {
                     // executed on start
-                    flowerLeft.getController().pwmEnable();
-                    flowerRight.getController().pwmEnable();
+//                    flowerLeft.getController().pwmEnable();
+//                    flowerRight.getController().pwmEnable();
                     flowerLeft.setPosition(UP);
                     flowerRight.setPosition(UP);
                 })

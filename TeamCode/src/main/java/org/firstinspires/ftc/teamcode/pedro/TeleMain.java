@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.ivy.Scheduler;
 
 @TeleOp
-public class TeleYohan extends LinearOpMode {
+public class TeleMain extends LinearOpMode {
 
     LauncherPackage launcher;
     Aim aim;
