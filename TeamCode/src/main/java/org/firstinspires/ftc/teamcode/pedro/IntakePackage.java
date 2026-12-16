@@ -17,8 +17,8 @@ public class IntakePackage {
     private final double OUTTAKE_DIRECTION = 1;
     private Servo flowerLeft;
     private Servo flowerRight;
-    private final double DOWN = 0.02;
-    private final double UP = 0.5;
+    private final double DOWN = 0.0325;
+    private final double UP = 0.55;
     Telemetry telemetry;
     Gamepad gamepad;
     Command runIntakeFor;

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -18,7 +19,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 @Autonomous
-public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
+public class Auto2TipsRisky extends LinearOpMode {
 
     private Follower follower;
     private LauncherPackage launcher;
@@ -32,20 +33,20 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
     //BestPath points
 
     private final Pose start = poseFactory.of(10.1746, 25.138, 90);
-    private final Pose shootPose1 = poseFactory.of(57.7625, 25.3965, 90);
-    private final Pose flower1Start = poseFactory.of(57.7625, 25.3965, 90);
-    private final Pose flower1 = poseFactory.of(17.4494, 49.9423, 180);
+    private final Pose shootPose1 = poseFactory.of(57.1742, 24.8081, 90);
+    private final Pose flower1Start = poseFactory.of(57.1742, 24.8081, 90);
+    private final Pose flower1 = poseFactory.of(17.0572, 48.9617, 180);
     private final Pose flower1Control1 = poseFactory.of(27.4426, 36.983, 0);
-    private final Pose shootPose2Start = poseFactory.of(17.4494, 49.9423, 180);
-    private final Pose shootPose2 = poseFactory.of(58.16, 116.71, 270);
+    private final Pose shootPose2Start = poseFactory.of(17.0572, 48.9617, 180);
+    private final Pose shootPose2 = poseFactory.of(57.9639, 117.8867, 270);
     private final Pose shootPose2Control1 = poseFactory.of(35.7664, 50.5537, 0);
     private final Pose shootPose2Control2 = poseFactory.of(13.3945, 127.8255, 0);
-    private final Pose flower2Start = poseFactory.of(58.16, 116.71, 90);
-    private final Pose flower2 = poseFactory.of(49.0747, 128.2266, 90);
-    private final Pose shootPose3Start = poseFactory.of(49.0747, 128.2266, 90);
-    private final Pose shootPose3 = poseFactory.of(50.6226, 116.6486, 270);
-    private final Pose shootPose3Control1 = poseFactory.of(49.7219, 120.3515, 0);
-    private final Pose parkStart = poseFactory.of(50.6226, 116.6486, 0);
+    private final Pose flower2Start = poseFactory.of(57.9639, 117.8867, 90);
+    private final Pose flower2 = poseFactory.of(47.1136, 130.1878, 90);
+    private final Pose shootPose3Start = poseFactory.of(47.1136, 130.1878, 90);
+    private final Pose shootPose3 = poseFactory.of(57.4868, 122.9244, 270);
+    private final Pose shootPose3Control1 = poseFactory.of(44.4267, 112.3106, 0);
+    private final Pose parkStart = poseFactory.of(57.4868, 122.9244, 0);
     private final Pose park = poseFactory.of(9.6744, 118.7116, 0);
 
 
@@ -87,7 +88,8 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
                 sequential(
                         parallel(
                                 intake.runIntakeFor(2),
-                                follow(follower, shootPose2())
+                                follow(follower, shootPose2()),
+                                sequential(waitMs(750), intake.armUp())
                         ),
                         launcher.autoTurret90Deg(),
                         launcher.autoTotalLaunch(),
@@ -96,10 +98,11 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
                         intake.runIntakeFor(2),
                         parallel(
                                 intake.runIntakeFor(2),
-                                follow(follower, shootPose3())
+                                follow(follower, shootPose3()),
+                                sequential(waitMs(1000), intake.armUp())
                         ),
                         parallel(
-                        launcher.autoTurret45NegDeg(),
+                        launcher.autoTurret90Deg(),
                         intake.armUp()
                         ),
                         launcher.autoTotalLaunch(),
@@ -113,7 +116,7 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
     public Command backUpauto1Tip() {
         return deadline(
                 sequential(
-
+                        launcher.autoTurret90Deg(),
                         follow(follower, backupShootBask1()),//backupShootAndScore(),
                         launcher.autoTotalLaunch(),
                         intake.armDown(),
@@ -182,7 +185,10 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
 
     //auto2Tips
     public Path shootPose1() {
-        return Paths.line(start, shootPose1).linear(start, shootPose1);
+        return Paths.line(start, shootPose1).linear(start, shootPose1)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.4) // 50% max path speed for this path only
+                );
     }
 
     public Path flower1() {
@@ -193,11 +199,17 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
     }
 
     public Path shootPose2() {
-        return Paths.curve(shootPose2Start, shootPose2Control1, shootPose2Control2, shootPose2).linear(shootPose2Start, shootPose2);
+        return Paths.curve(shootPose2Start, shootPose2Control1, shootPose2Control2, shootPose2).linear(shootPose2Start, shootPose2)
+        .with(
+                Constants.foresightConfig.maxPathSpeed.at(1.6) // 50% max path speed for this path only
+        );
     }
 
     public Path flower2() {
-        return Paths.line(flower2Start, flower2).linear(flower2Start, flower2);
+        return Paths.line(flower2Start, flower2).linear(flower2Start, flower2)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.5) // 50% max path speed for this path only
+                );
     }
 
     public Path shootPose3() {
@@ -205,7 +217,10 @@ public class Auto2TipsMeet2DirectFaceHive extends LinearOpMode {
     }
 
     public Path park() {
-        return Paths.line(parkStart, park).linear(parkStart, park);
+        return Paths.line(parkStart, park).linear(parkStart, park)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(2.0) // 50% max path speed for this path only
+                );
     }
 
 

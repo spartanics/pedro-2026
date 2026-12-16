@@ -105,6 +105,19 @@ public class LauncherPackage {
                     return true;
                 });
     }
+    public Command autoTurret270Deg() {
+        return Command.build()
+                .setStart(() -> {
+                    pollTurret.setPosition(0.1);
+                })
+                .setExecute(() -> {
+                    //angular.setPosition(0.5);
+                })
+                .setDone(() -> {
+                    // return true to end the command
+                    return true;
+                });
+    }
 
     public Command angle() {
         return Command.build()
@@ -232,7 +245,7 @@ public class LauncherPackage {
         return sequential(
                 //rotating(),
                 deadline(
-                        waitMs(3000),
+                        waitMs(3600),
 
                         loop(sequential(
                                 launching(),
