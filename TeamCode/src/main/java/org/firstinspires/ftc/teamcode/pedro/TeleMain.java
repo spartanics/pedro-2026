@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
 
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.pedropathing.ivy.Scheduler;
@@ -16,6 +18,11 @@ public class TeleMain extends LinearOpMode {
     Constants.TeleopMode teleopMode = Constants.TeleopMode.NOT_SET;
 //
     Follower follower;
+
+    private final PoseFactory p = PoseFactory.degrees(); // the factory we added before, we are still at the top of the class
+
+    // our poses
+    private final Pose startPose = p.of(70.75, 22.5, 90);
 
     @Override
     public void runOpMode() {
@@ -44,6 +51,8 @@ public class TeleMain extends LinearOpMode {
 
         follower = Constants.create(hardwareMap);
 
+        follower.setPose(startPose);
+
 
         waitForStart();
 
@@ -56,6 +65,7 @@ public class TeleMain extends LinearOpMode {
             follower.drivetrain.drive(new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x), true);
             telemetry.addLine("fresh");
             telemetry.update();
+            follower.update();
             Position.x = follower.pose().x();
             Position.y = follower.pose().y();
             Position.rh = follower.pose().heading();

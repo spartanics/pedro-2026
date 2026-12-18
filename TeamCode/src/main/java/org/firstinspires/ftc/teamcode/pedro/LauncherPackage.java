@@ -180,7 +180,7 @@ public class LauncherPackage {
                     // return timer.
                     return (
                             (pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
-                                    || ((nectLauncher.getVelocity()) <= stopFeedPercent * pollenvelocity)
+                                    || ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
                     );
                 })
                 .setEnd(endCondition -> {
@@ -259,39 +259,82 @@ public class LauncherPackage {
 
 
     public void correctTurret(double x, double y, double rh) {
+
+
+
+
+        //This is from AI START
+
         aim.update();
-        double error = aim.getXDegrees();
-        if (Math.abs(error) == 0) {
+        double error;
 
-            //hive pose = (57, 60)
-            double distanceX = 57 - x;
-            double distanceY = 60 - y;
-            double radians = Math.atan2(distanceY, distanceX);
-            //error = Math.toDegrees(radians);
-            double turrDegrees = -522 * pollTurret.getPosition() + 522 / 2;
-            double errorDegrees1 = rh + turrDegrees - error;
-            double predictedPos01 = (errorDegrees1 - 522 / 2) / -522;
-            double errorDegrees2 = 360 - errorDegrees1;
-            double predictedPos02 = (errorDegrees2 - 522 / 2) / -522;
+        if (aim.isAprilTagFound()) {
+            error = aim.getXDegrees();
+        } else {
+            double targetWorldDeg = Math.toDegrees(Math.atan2(60 - y, 57 - x));
+            double rhDeg = Math.toDegrees(rh);
+            double turrDeg = -522.0 * pollTurret.getPosition() + 261.0;
 
-//            if  (predictedPos01 > 1) {
-//                error = errorDegrees2;
-//            }
-//            else if (predictedPos02 < 0) {
-//                error = errorDegrees1;
-//            } else {
-//                if (Math.abs(errorDegrees1) < Math.abs(errorDegrees2)) {
-//                    error = errorDegrees1;
-//                } else {
-//                    error = errorDegrees2;
-//                }
-//            }
-//            if (Math.abs(errorDegrees1) > Math.abs(errorDegrees2)) {
-//                error = errorDegrees2;
-//            } else {
-//                error = errorDegrees1;
-//            }
+            // Wrap desired turret-relative angle into [-180, 180]
+            double baseTargetDeg = ((targetWorldDeg - rhDeg) % 360.0 + 540.0) % 360.0 - 180.0;
 
+            // Check coterminal targets within the 522 deg servo range [0, 1] and pick closest
+            double bestError = 0;
+            double minAbsError = Double.MAX_VALUE;
+            for (int offset : new int[]{-360, 0, 360}) {
+                double candDeg = baseTargetDeg + offset;
+                double candPos = (candDeg - 261.0) / -522.0;
+                if (candPos >= 0.0 && candPos <= 1.0) {
+                    double candError = turrDeg - candDeg;
+                    if (Math.abs(candError) < minAbsError) {
+                        minAbsError = Math.abs(candError);
+                        bestError = candError;
+                    }
+                }
+            }
+            error = bestError;
+        }
+
+
+
+        //This is from AI END
+
+
+
+        //        aim.update();
+//        double error = aim.getXDegrees();
+//        double rhDeg = Math.toDegrees(rh);
+//        //if (Math.abs(error) == 0) {
+//
+//            //hive pose = (57, 60)
+//            double distanceX = 57 - x;
+//            double distanceY = 60 - y;
+//            double radians = Math.atan2(distanceY, distanceX);
+//            error = Math.toDegrees(radians);
+//            double turrDegrees = -522 * pollTurret.getPosition() + 522 / 2;
+//            double errorDegrees1 = (rhDeg + turrDegrees - error) % 360;
+//            double predictedPos01 = (errorDegrees1 - 522 / 2) / -522;
+//            double errorDegrees2 = (errorDegrees1 - 360) % 360;
+//            double predictedPos02 = (errorDegrees2 - 522 / 2) / -522;
+//
+////            if  (predictedPos01 > 1) {
+////                error = errorDegrees2;
+////            }
+////            else if (predictedPos02 < 0) {
+////                error = errorDegrees1;
+////            } else {
+////                if (Math.abs(errorDegrees1) < Math.abs(errorDegrees2)) {
+////                    error = errorDegrees1;
+////                } else {
+////                    error = errorDegrees2;
+////                }
+////            }
+////            if (Math.abs(errorDegrees1) > Math.abs(errorDegrees2)) {
+////                error = errorDegrees2;
+////            } else {
+////                error = errorDegrees1;
+////            }
+//
 //            if(predictedPos01 < 1 && predictedPos01 > 0) { //only works on left
 //                error = errorDegrees1;
 //            }
@@ -304,7 +347,7 @@ public class LauncherPackage {
 ////                error = -1;
 ////            }
 ////            //getPose and do arctan(x/y)
-        }
+        //}
 
         //Xdegrees is relative to the april tag
         //if(aprilTagIsSeen)
