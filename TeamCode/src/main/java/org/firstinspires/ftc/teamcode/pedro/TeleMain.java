@@ -16,6 +16,7 @@ public class TeleMain extends LinearOpMode {
     Aim aim;
     IntakePackage intake;
     Constants.TeleopMode teleopMode = Constants.TeleopMode.NOT_SET;
+    Constants.ColorAndQuad colorAndQuad= Constants.ColorAndQuad.NOT_SET;
 //
     Follower follower;
 
@@ -69,6 +70,8 @@ public class TeleMain extends LinearOpMode {
             Position.x = follower.pose().x();
             Position.y = follower.pose().y();
             Position.rh = follower.pose().heading();
+
+
         }
     }
 }

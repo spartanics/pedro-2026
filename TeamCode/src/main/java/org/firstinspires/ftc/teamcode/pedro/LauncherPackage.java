@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class LauncherPackage {
@@ -30,12 +31,18 @@ public class LauncherPackage {
     private final double k_pLarge = 0.00013;
     private double launchPercent = 0.95;
     private double stopFeedPercent = 0.92; //0.90
+    private double yHive = 0;
+    private double xHive = 0;
+
+    private Constants.TeleopMode teleopMode;
 
     private Gamepad gamepad;
 
     private Command teleGoLaunch;
     private Telemetry telemetry;
     private Aim aim;
+    private Constants.ColorAndQuad colorAndQuad = Constants.ColorAndQuad.NOT_SET;
+
 
 
     public LauncherPackage(HardwareMap hardwareMap, Gamepad gamepad, Telemetry telemetry, Aim aim, Constants.TeleopMode teleopMode) {
@@ -51,6 +58,7 @@ public class LauncherPackage {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
         this.aim = aim;
+        this.teleopMode = teleopMode;
 
         this.teleGoLaunch = totalLaunch();
         pollTurret.setDirection(Servo.Direction.REVERSE);
@@ -59,6 +67,7 @@ public class LauncherPackage {
         nectTurret.setPosition(.5);
         //this.angular.setPosition(0.5);
         //back_feed.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
 
     }
@@ -260,6 +269,44 @@ public class LauncherPackage {
 
     public void correctTurret(double x, double y, double rh) {
 
+        if(teleopMode == Constants.TeleopMode.BLUE) {
+            if (Position.y > 70.75) {
+                colorAndQuad = Constants.ColorAndQuad.BLUE_TOP;
+            }
+            else {
+                colorAndQuad = Constants.ColorAndQuad.BLUE_BOTTOM;
+            }
+        }
+        if(teleopMode == Constants.TeleopMode.RED) {
+            if (Position.y > 70.75) {
+                colorAndQuad = Constants.ColorAndQuad.RED_TOP;
+            }
+            else {
+                colorAndQuad = Constants.ColorAndQuad.RED_BOTTOM;
+            }
+        }
+
+
+
+        if(colorAndQuad == Constants.ColorAndQuad.BLUE_TOP) {
+            yHive = 81;
+            xHive = 84.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.BLUE_BOTTOM) {
+            yHive = 54.5;
+            xHive = 84.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.RED_TOP) {
+            yHive = 81;
+            xHive = 57.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.RED_BOTTOM) {
+            yHive = 54.5;
+            xHive = 57.5;
+        }
+
+
+
 
 
 
@@ -271,7 +318,7 @@ public class LauncherPackage {
         if (aim.isAprilTagFound()) {
             error = aim.getXDegrees();
         } else {
-            double targetWorldDeg = Math.toDegrees(Math.atan2(60 - y, 57 - x));
+            double targetWorldDeg = Math.toDegrees(Math.atan2(yHive - y, xHive - x));
             double rhDeg = Math.toDegrees(rh);
             double turrDeg = -522.0 * pollTurret.getPosition() + 261.0;
 
