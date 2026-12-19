@@ -9,7 +9,6 @@ import com.pedropathing.math.Vector2D;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.Encoder;
-import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.revhub.localizers.ThreeWheelIMUConfig;
 import com.pedropathing.revhub.localizers.ThreeWheelIMULocalizer;
@@ -23,6 +22,14 @@ public class Constants {
     enum TeleopMode {
         BLUE,
         RED,
+        NOT_SET
+    }
+
+    enum ColorAndQuad {
+        RED_BOTTOM,
+        RED_TOP,
+        BLUE_BOTTOM,
+        BLUE_TOP,
         NOT_SET
     }
 

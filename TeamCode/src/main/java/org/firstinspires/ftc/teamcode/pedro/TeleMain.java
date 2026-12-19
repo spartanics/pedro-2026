@@ -16,6 +16,7 @@ public class TeleMain extends LinearOpMode {
     Aim aim;
     IntakePackage intake;
     Constants.TeleopMode teleopMode = Constants.TeleopMode.NOT_SET;
+    Constants.ColorAndQuad colorAndQuad= Constants.ColorAndQuad.NOT_SET;
 //
     Follower follower;
 
@@ -62,13 +63,15 @@ public class TeleMain extends LinearOpMode {
             launcher.update(Position.x, Position.y, Position.rh);
             intake.update();
             aim.update();
+            follower.update();
             follower.drivetrain.drive(new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x), true);
             telemetry.addLine("fresh");
             telemetry.update();
-            follower.update();
             Position.x = follower.pose().x();
             Position.y = follower.pose().y();
             Position.rh = follower.pose().heading();
+
+
         }
     }
 }

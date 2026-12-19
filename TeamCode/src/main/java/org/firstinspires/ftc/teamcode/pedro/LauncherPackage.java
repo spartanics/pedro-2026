@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class LauncherPackage {
@@ -25,17 +26,24 @@ public class LauncherPackage {
     private DcMotor feeder;
     //private CRServo back_feed;
     private double nectarvelocity = 1710;
-    private double pollenvelocity = 1545;
+    private double pollenvelocity = 1335;
     private final double k_p = 0.00013;
     private final double k_pLarge = 0.00013;
     private double launchPercent = 0.95;
     private double stopFeedPercent = 0.92; //0.90
+    private double yHive = 0;
+    private double xHive = 0;
+    private final double degOfFree = 500;
+
+    private Constants.TeleopMode teleopMode;
 
     private Gamepad gamepad;
 
     private Command teleGoLaunch;
     private Telemetry telemetry;
     private Aim aim;
+    private Constants.ColorAndQuad colorAndQuad = Constants.ColorAndQuad.NOT_SET;
+
 
 
     public LauncherPackage(HardwareMap hardwareMap, Gamepad gamepad, Telemetry telemetry, Aim aim, Constants.TeleopMode teleopMode) {
@@ -51,6 +59,7 @@ public class LauncherPackage {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
         this.aim = aim;
+        this.teleopMode = teleopMode;
 
         this.teleGoLaunch = totalLaunch();
         pollTurret.setDirection(Servo.Direction.REVERSE);
@@ -59,6 +68,7 @@ public class LauncherPackage {
         nectTurret.setPosition(.5);
         //this.angular.setPosition(0.5);
         //back_feed.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
 
     }
@@ -146,7 +156,8 @@ public class LauncherPackage {
                     // return true to end the command
                     return (
                             (pollLauncher.getVelocity() > launchPercent * pollenvelocity)
-                                    && ((nectLauncher.getVelocity()) > launchPercent * nectarvelocity)
+                                    || ((nectLauncher.getVelocity()) > launchPercent * nectarvelocity)
+                            //Change to && when nectar turret is put on
                     );
                 });
     }
@@ -180,7 +191,7 @@ public class LauncherPackage {
                     // return timer.
                     return (
                             (pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
-                                    || ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
+                                    //|| ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
                     );
                 })
                 .setEnd(endCondition -> {
@@ -260,6 +271,44 @@ public class LauncherPackage {
 
     public void correctTurret(double x, double y, double rh) {
 
+        if(teleopMode == Constants.TeleopMode.BLUE) {
+            if (Position.y > 70.75) {
+                colorAndQuad = Constants.ColorAndQuad.BLUE_TOP;
+            }
+            else {
+                colorAndQuad = Constants.ColorAndQuad.BLUE_BOTTOM;
+            }
+        }
+        if(teleopMode == Constants.TeleopMode.RED) {
+            if (Position.y > 70.75) {
+                colorAndQuad = Constants.ColorAndQuad.RED_TOP;
+            }
+            else {
+                colorAndQuad = Constants.ColorAndQuad.RED_BOTTOM;
+            }
+        }
+
+
+
+        if(colorAndQuad == Constants.ColorAndQuad.BLUE_TOP) {
+            yHive = 81;
+            xHive = 84.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.BLUE_BOTTOM) {
+            yHive = 54.5;
+            xHive = 84.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.RED_TOP) {
+            yHive = 81;
+            xHive = 57.5;
+        }
+        if(colorAndQuad == Constants.ColorAndQuad.RED_BOTTOM) {
+            yHive = 54.5;
+            xHive = 57.5;
+        }
+
+
+
 
 
 
@@ -271,9 +320,9 @@ public class LauncherPackage {
         if (aim.isAprilTagFound()) {
             error = aim.getXDegrees();
         } else {
-            double targetWorldDeg = Math.toDegrees(Math.atan2(60 - y, 57 - x));
+            double targetWorldDeg = Math.toDegrees(Math.atan2(yHive - y, xHive - x));
             double rhDeg = Math.toDegrees(rh);
-            double turrDeg = -522.0 * pollTurret.getPosition() + 261.0;
+            double turrDeg = -degOfFree * pollTurret.getPosition() + degOfFree / 2; // A linear equation that translates [0, 1] to [-250, 250]
 
             // Wrap desired turret-relative angle into [-180, 180]
             double baseTargetDeg = ((targetWorldDeg - rhDeg) % 360.0 + 540.0) % 360.0 - 180.0;
@@ -283,7 +332,7 @@ public class LauncherPackage {
             double minAbsError = Double.MAX_VALUE;
             for (int offset : new int[]{-360, 0, 360}) {
                 double candDeg = baseTargetDeg + offset;
-                double candPos = (candDeg - 261.0) / -522.0;
+                double candPos = (candDeg - degOfFree/2) / -degOfFree;
                 if (candPos >= 0.0 && candPos <= 1.0) {
                     double candError = turrDeg - candDeg;
                     if (Math.abs(candError) < minAbsError) {
@@ -370,6 +419,8 @@ public class LauncherPackage {
         telemetry.addData("error: ", "%.2f", error);
     }
 
+
+
     public void update(double x, double y, double rh) {
         correctTurret(x, y, rh);
         //angular.setPosition(0.5);
@@ -401,6 +452,7 @@ public class LauncherPackage {
 
         if (gamepad.dpadDownWasPressed()) {
             nectarvelocity -= 5;
+            pollenvelocity -= 10;
             if (nectarvelocity < 600) {
                 nectarvelocity = 600;
             }
@@ -408,8 +460,16 @@ public class LauncherPackage {
 
         if (gamepad.dpadUpWasPressed()) {
             nectarvelocity += 5;
+            pollenvelocity += 10;
             if (nectarvelocity > 2700) {
                 nectarvelocity = 2700;
+            }
+        }
+
+        if(gamepad.backWasPressed()) {
+            telemetry.clear();
+            if(!aim.hiveOriginalPose().isEmpty()) {
+                telemetry.addData("I just saw: ", aim.hiveOriginalPose());
             }
         }
 
@@ -417,7 +477,8 @@ public class LauncherPackage {
         telemetry.addLine("launcher.update");
         telemetry.addData("pollTurret position: ", "%.2f", pollTurret.getPosition());
         telemetry.addData("nectTurret position: ", "%.2f", nectTurret.getPosition());
-        telemetry.addData("velocity: ", "%.0f", nectarvelocity);
+        telemetry.addData("Nectar velocity: ", "%.0f", nectarvelocity);
+        telemetry.addData("Pollen velocity: ", "%.0f", pollenvelocity);
         telemetry.addData("k_p: ", "%.6f", k_p);
     }
 }

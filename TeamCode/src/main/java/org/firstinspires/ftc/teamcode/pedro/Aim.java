@@ -105,20 +105,20 @@ public class Aim {
         return difference;
     }
 
-    public boolean hiveOriginalPose() { //red tag 34 - 37, blue tag 42 - 45
+    public List hiveOriginalPose() { //red tag 34 - 37, blue tag 42 - 45
 
         LLResult result = limelight.getLatestResult();
         List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
-        for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
-            int tagId = fiducial.getFiducialId(); // The numeric ID of the tag
-            if (teleopMode.equals(Constants.TeleopMode.RED) && tagId <= 37 && tagId >= 34) {
-                return true;
-            }
-            else if(teleopMode.equals(Constants.TeleopMode.BLUE) && tagId >= 42) {
-                return true;
-            }
-        }
-        return false;
+//        for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
+//            int tagId = fiducial.getFiducialId(); // The numeric ID of the tag
+//            if (teleopMode.equals(Constants.TeleopMode.RED) && tagId <= 37 && tagId >= 34) {
+//                return true;
+//            }
+//            else if(teleopMode.equals(Constants.TeleopMode.BLUE) && tagId >= 42) {
+//                return true;
+//            }
+//        }
+        return fiducialResults;
     }
 
     public boolean isAprilTagFound() {
