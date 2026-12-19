@@ -65,9 +65,9 @@ public class Auto2TipsMeet2 extends LinearOpMode {
                         intake.armDown(),
                         follow(follower, flower1()),
                         intake.runIntakeFor(2),
-                        intake.armUp(),
+                        intake.armUp()
                         //check aprilTag
-                        (aim.hiveOriginalPose()) ? auto2Tips() : backUpauto1Tip()
+                        //(aim.hiveOriginalPose()) ? auto2Tips() : backUpauto1Tip()
 
                 ),
                 Groups.loop(launcher.turretCorrecting(Position.x, Position.y, Position.rh))
