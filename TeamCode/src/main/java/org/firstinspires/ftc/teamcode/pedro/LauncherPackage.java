@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.loop;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
@@ -13,7 +16,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class LauncherPackage {
@@ -43,6 +45,7 @@ public class LauncherPackage {
     private Telemetry telemetry;
     private Aim aim;
     private Constants.ColorAndQuad colorAndQuad = Constants.ColorAndQuad.NOT_SET;
+    private boolean sawTag = false;
 
 
 
@@ -161,6 +164,26 @@ public class LauncherPackage {
                     );
                 });
     }
+
+    public Command findTagsFor(int seconds) {
+        return sequential(
+                instant(() -> sawTag = false),
+                race(
+                        waitMs(seconds * 1000.0),
+                        waitUntil(() -> {
+                            if (aim.idSeen()) {
+                                sawTag = true;
+                            }
+                            return sawTag;
+                        })
+                )
+        );
+    }
+
+    public boolean didSeeTag() {
+        return sawTag;
+    }
+
 
     public Command stopLaunching() {
         return Command.build()
@@ -467,14 +490,19 @@ public class LauncherPackage {
         }
 
         if(gamepad.backWasPressed()) {
-            telemetry.clear();
-            if(!aim.hiveOriginalPose().isEmpty()) {
-                telemetry.addData("I just saw: ", aim.hiveOriginalPose());
-            }
+            //telemetry.clear();
+
+
+
+
+            //    telemetry.addData("I just saw nothing: ", aim.idSeen());
+
+            //telemetry.update();
         }
 
 
         telemetry.addLine("launcher.update");
+        telemetry.addData("I just saw: ", aim.idSeen());
         telemetry.addData("pollTurret position: ", "%.2f", pollTurret.getPosition());
         telemetry.addData("nectTurret position: ", "%.2f", nectTurret.getPosition());
         telemetry.addData("Nectar velocity: ", "%.0f", nectarvelocity);

@@ -3,11 +3,6 @@ package org.firstinspires.ftc.teamcode.pedro;
 
 
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -16,8 +11,9 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.sql.Array;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 public class Aim {
 
@@ -105,20 +101,21 @@ public class Aim {
         return difference;
     }
 
-    public List hiveOriginalPose() { //red tag 34 - 37, blue tag 42 - 45
+    public boolean idSeen() { //red tag 34 - 37, blue tag 42 - 45
 
         LLResult result = limelight.getLatestResult();
         List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
-//        for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
-//            int tagId = fiducial.getFiducialId(); // The numeric ID of the tag
-//            if (teleopMode.equals(Constants.TeleopMode.RED) && tagId <= 37 && tagId >= 34) {
-//                return true;
-//            }
-//            else if(teleopMode.equals(Constants.TeleopMode.BLUE) && tagId >= 42) {
-//                return true;
-//            }
-//        }
-        return fiducialResults;
+        //List<Integer> tags = new ArrayList<>();
+        for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
+            int tagId = (fiducial.getFiducialId()); // The numeric ID of the tag
+            if(tagId > 43) {
+                return true;
+            }
+            if(tagId < 35) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isAprilTagFound() {
