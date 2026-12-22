@@ -108,10 +108,27 @@ public class Aim {
         //List<Integer> tags = new ArrayList<>();
         for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
             int tagId = (fiducial.getFiducialId()); // The numeric ID of the tag
-            if(tagId > 43) {
+            if(tagId >= 42) {
                 return true;
             }
-            if(tagId < 35) {
+            if(tagId >= 35) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean oppositeIdSeen() { //red tag 34 - 37, blue tag 42 - 45
+
+        LLResult result = limelight.getLatestResult();
+        List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
+        //List<Integer> tags = new ArrayList<>();
+        for (LLResultTypes.FiducialResult fiducial : fiducialResults) {
+            int tagId = (fiducial.getFiducialId()); // The numeric ID of the tag
+            if(tagId <= 41) {
+                return true;
+            }
+            if(tagId <= 34) {
                 return true;
             }
         }

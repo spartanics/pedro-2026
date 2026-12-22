@@ -35,7 +35,7 @@ public class LauncherPackage {
     private double stopFeedPercent = 0.92; //0.90
     private double yHive = 0;
     private double xHive = 0;
-    private final double degOfFree = 500;
+    private final double degOfFree = 522;
 
     private Constants.TeleopMode teleopMode;
 
@@ -109,6 +109,20 @@ public class LauncherPackage {
         return Command.build()
                 .setStart(() -> {
                     pollTurret.setPosition(0.5);
+                })
+                .setExecute(() -> {
+                    //angular.setPosition(0.5);
+                })
+                .setDone(() -> {
+                    // return true to end the command
+                    return true;
+                });
+    }
+
+    public Command autoTurret180Deg() {
+        return Command.build()
+                .setStart(() -> {
+                    pollTurret.setPosition(180.0/261);
                 })
                 .setExecute(() -> {
                     //angular.setPosition(0.5);
@@ -335,7 +349,6 @@ public class LauncherPackage {
 
 
 
-        //This is from AI START
 
         aim.update();
         double error;
@@ -356,7 +369,7 @@ public class LauncherPackage {
             for (int offset : new int[]{-360, 0, 360}) {
                 double candDeg = baseTargetDeg + offset;
                 double candPos = (candDeg - degOfFree/2) / -degOfFree;
-                if (candPos >= 0.0 && candPos <= 1.0) {
+                if (candPos >= 0.1 && candPos <= 0.9) {
                     double candError = turrDeg - candDeg;
                     if (Math.abs(candError) < minAbsError) {
                         minAbsError = Math.abs(candError);
@@ -369,7 +382,6 @@ public class LauncherPackage {
 
 
 
-        //This is from AI END
 
 
 

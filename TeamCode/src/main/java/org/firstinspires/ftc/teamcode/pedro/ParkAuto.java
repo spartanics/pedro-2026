@@ -30,21 +30,29 @@ public class ParkAuto extends LinearOpMode {
 
     //BestPath points
 
-    private final Pose start = poseFactory.of(25.4054, 131.9473, 270);
-    private final Pose path1 = poseFactory.of(57.9612, 112.8787, 270);
-    private final Pose path1Control1 = poseFactory.of(25.3869, 111.3198, 0);
-    private final Pose point2Start = poseFactory.of(57.9612, 112.8787, 0);
-    private final Pose point2 = poseFactory.of(14.1588, 118.1771, 0);
-    private final Pose point2Control1 = poseFactory.of(30.7515, 126.3608, 0);
+    private final Pose start = poseFactory.of(60.6044, 132.694, 90);
+    private final Pose shootPose1 = poseFactory.of(58.8145, 110.9588, 90);
+    private final Pose flower1Start = poseFactory.of(58.8145, 110.9588, 90);
+    private final Pose flower1 = poseFactory.of(46.1579, 128.3101, 90);
+    private final Pose flower1Control1 = poseFactory.of(47.391, 112.6012, 0);
+    private final Pose parkStart = poseFactory.of(46.1579, 128.3101, 90);
+    private final Pose park = poseFactory.of(8.7581, 114.9282, 90);
 
     // Autonomous routine
     public Command autoRoutine() {
         return deadline(
                 sequential(
-                        launcher.autoTurret90Deg(),
-                        follow(follower, path1()),
+                        launcher.autoTurret180Deg(),
+                        follow(follower, shootPose1()),
                         launcher.autoTotalLaunch(),
-                        follow(follower, path2())
+                        parallel(
+                            follow(follower, flower1()),
+                            intake.armDown()
+                        ),
+                        intake.runIntakeFor(2),
+                        launcher.autoTotalLaunch(),
+                        follow(follower, park())
+
                 ),
                 Groups.loop(launcher.turretCorrecting(Position.x, Position.y, Position.rh))
 
@@ -97,12 +105,16 @@ public class ParkAuto extends LinearOpMode {
     }
 
     //auto2Tips
-    public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+
+    public Path shootPose1() {
+        return Paths.line(start, shootPose1).linear(start, shootPose1);
     }
 
-    public Path path2() {
-        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+    public Path flower1() {
+        return Paths.curve(flower1Start, flower1Control1, flower1).linear(flower1Start, flower1);
+    }
+
+    public Path park() {
+        return Paths.line(parkStart, park).linear(parkStart, park);
     }
 }
-
