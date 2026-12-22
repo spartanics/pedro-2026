@@ -32,7 +32,7 @@ public class LauncherPackage {
     private final double k_p = 0.00013;
     private final double k_pLarge = 0.00013;
     private double launchPercent = 0.95;
-    private double stopFeedPercent = 0.92; //0.90
+    private double stopFeedPercent = 0.85; //0.90
     private double yHive = 0;
     private double xHive = 0;
     private final double degOfFree = 522;
@@ -227,8 +227,8 @@ public class LauncherPackage {
                 .setDone(() -> {
                     // return timer.
                     return (
-                            (pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
-                                    //|| ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
+                            //(pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
+                                 ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
                     );
                 })
                 .setEnd(endCondition -> {
@@ -383,66 +383,6 @@ public class LauncherPackage {
 
 
 
-
-
-        //        aim.update();
-//        double error = aim.getXDegrees();
-//        double rhDeg = Math.toDegrees(rh);
-//        //if (Math.abs(error) == 0) {
-//
-//            //hive pose = (57, 60)
-//            double distanceX = 57 - x;
-//            double distanceY = 60 - y;
-//            double radians = Math.atan2(distanceY, distanceX);
-//            error = Math.toDegrees(radians);
-//            double turrDegrees = -522 * pollTurret.getPosition() + 522 / 2;
-//            double errorDegrees1 = (rhDeg + turrDegrees - error) % 360;
-//            double predictedPos01 = (errorDegrees1 - 522 / 2) / -522;
-//            double errorDegrees2 = (errorDegrees1 - 360) % 360;
-//            double predictedPos02 = (errorDegrees2 - 522 / 2) / -522;
-//
-////            if  (predictedPos01 > 1) {
-////                error = errorDegrees2;
-////            }
-////            else if (predictedPos02 < 0) {
-////                error = errorDegrees1;
-////            } else {
-////                if (Math.abs(errorDegrees1) < Math.abs(errorDegrees2)) {
-////                    error = errorDegrees1;
-////                } else {
-////                    error = errorDegrees2;
-////                }
-////            }
-////            if (Math.abs(errorDegrees1) > Math.abs(errorDegrees2)) {
-////                error = errorDegrees2;
-////            } else {
-////                error = errorDegrees1;
-////            }
-//
-//            if(predictedPos01 < 1 && predictedPos01 > 0) { //only works on left
-//                error = errorDegrees1;
-//            }
-//            else {
-//                error = errorDegrees2;
-//            }
-////            if (errorDegrees1.abs() < errorDegrees2.abs()) {
-////                error = 1;
-////            } else {
-////                error = -1;
-////            }
-////            //getPose and do arctan(x/y)
-        //}
-
-        //Xdegrees is relative to the april tag
-        //if(aprilTagIsSeen)
-        //straight - xDegrees
-        //Pose aprilPose = new Pose(xCoord, yCoord, );
-        // if negative move to the left
-        // if positive move to the right
-        //0.0005, 7
-//            if (Math.abs(error) < 5) {
-//                k_p = 0.0005;
-//            }
         double movement = k_p * error;
 
         double pos = pollTurret.getPosition() + movement;
