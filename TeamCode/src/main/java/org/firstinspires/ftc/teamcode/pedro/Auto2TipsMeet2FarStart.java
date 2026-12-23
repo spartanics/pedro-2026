@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -16,6 +18,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import java.util.function.BooleanSupplier;
 
 @Autonomous
 public class Auto2TipsMeet2FarStart extends LinearOpMode {
@@ -57,7 +61,6 @@ public class Auto2TipsMeet2FarStart extends LinearOpMode {
     private final Pose backupPark = poseFactory.of(14.0898, 123.0851, 90);
     private final Pose backupParkControl1 = poseFactory.of(29.2911, 118.6198, 0);
 
-
     // Autonomous routine
     public Command autoRoutine() {
         return deadline(
@@ -66,17 +69,26 @@ public class Auto2TipsMeet2FarStart extends LinearOpMode {
                         launcher.autoTotalLaunch(),
                         intake.armDown(),
                         follow(follower, flower1()),
-                        intake.runIntakeFor(2),
+
                         //intake.armUp(),
                         //check aprilTag
                         //(aim.hiveOriginalPose()) ? auto2Tips() : backUpauto1Tip()
                         //hiveOriginalPose() takes backUpauto1Tip all the time
-                        auto2Tips()
+                        parallel(
+                            intake.runIntakeFor(2),
+                            launcher.findTagsFor(2)
+                        ),
+                        conditional(
+                                () -> launcher.didSeeTag(),
+                                auto2Tips(),
+                                backUpauto1Tip()
+                        )
                 ),
                 Groups.loop(launcher.turretCorrecting(Position.x, Position.y, Position.rh))
 
         );
     }
+
 
     public Command auto2Tips() {
         return deadline(

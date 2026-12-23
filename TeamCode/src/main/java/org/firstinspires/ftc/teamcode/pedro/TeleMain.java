@@ -23,7 +23,7 @@ public class TeleMain extends LinearOpMode {
     private final PoseFactory p = PoseFactory.degrees(); // the factory we added before, we are still at the top of the class
 
     // our poses
-    private final Pose startPose = p.of(70.75, 22.5, 90);
+    private final Pose startPose = p.of(Position.x, Position.y, Position.rh);
 
     @Override
     public void runOpMode() {
@@ -66,6 +66,7 @@ public class TeleMain extends LinearOpMode {
             follower.update();
             follower.drivetrain.drive(new DrivePowers(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x), true);
             telemetry.addLine("fresh");
+            telemetry.addData("Pose x:y:rh-", "%.2f : %.2f : %.2f", Position.x, Position.y, Position.rh);
             telemetry.update();
             Position.x = follower.pose().x();
             Position.y = follower.pose().y();

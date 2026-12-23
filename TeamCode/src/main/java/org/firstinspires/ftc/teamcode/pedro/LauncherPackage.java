@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.loop;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
@@ -13,7 +16,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class LauncherPackage {
@@ -30,10 +32,10 @@ public class LauncherPackage {
     private final double k_p = 0.00013;
     private final double k_pLarge = 0.00013;
     private double launchPercent = 0.95;
-    private double stopFeedPercent = 0.92; //0.90
+    private double stopFeedPercent = 0.85; //0.90
     private double yHive = 0;
     private double xHive = 0;
-    private final double degOfFree = 500;
+    private final double degOfFree = 522;
 
     private Constants.TeleopMode teleopMode;
 
@@ -43,6 +45,7 @@ public class LauncherPackage {
     private Telemetry telemetry;
     private Aim aim;
     private Constants.ColorAndQuad colorAndQuad = Constants.ColorAndQuad.NOT_SET;
+    private boolean sawTag = false;
 
 
 
@@ -115,6 +118,20 @@ public class LauncherPackage {
                     return true;
                 });
     }
+
+    public Command autoTurret180Deg() {
+        return Command.build()
+                .setStart(() -> {
+                    pollTurret.setPosition(180.0/261);
+                })
+                .setExecute(() -> {
+                    //angular.setPosition(0.5);
+                })
+                .setDone(() -> {
+                    // return true to end the command
+                    return true;
+                });
+    }
     public Command autoTurret270Deg() {
         return Command.build()
                 .setStart(() -> {
@@ -162,6 +179,26 @@ public class LauncherPackage {
                 });
     }
 
+    public Command findTagsFor(int seconds) {
+        return sequential(
+                instant(() -> sawTag = false),
+                race(
+                        waitMs(seconds * 1000.0),
+                        waitUntil(() -> {
+                            if (aim.idSeen()) {
+                                sawTag = true;
+                            }
+                            return sawTag;
+                        })
+                )
+        );
+    }
+
+    public boolean didSeeTag() {
+        return sawTag;
+    }
+
+
     public Command stopLaunching() {
         return Command.build()
                 .setStart(() -> {
@@ -190,8 +227,8 @@ public class LauncherPackage {
                 .setDone(() -> {
                     // return timer.
                     return (
-                            (pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
-                                    //|| ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
+                            //(pollLauncher.getVelocity() <= stopFeedPercent * pollenvelocity)
+                                 ((nectLauncher.getVelocity()) <= stopFeedPercent * nectarvelocity)
                     );
                 })
                 .setEnd(endCondition -> {
@@ -312,7 +349,6 @@ public class LauncherPackage {
 
 
 
-        //This is from AI START
 
         aim.update();
         double error;
@@ -333,7 +369,7 @@ public class LauncherPackage {
             for (int offset : new int[]{-360, 0, 360}) {
                 double candDeg = baseTargetDeg + offset;
                 double candPos = (candDeg - degOfFree/2) / -degOfFree;
-                if (candPos >= 0.0 && candPos <= 1.0) {
+                if (candPos >= 0.1 && candPos <= 0.9) {
                     double candError = turrDeg - candDeg;
                     if (Math.abs(candError) < minAbsError) {
                         minAbsError = Math.abs(candError);
@@ -346,68 +382,7 @@ public class LauncherPackage {
 
 
 
-        //This is from AI END
 
-
-
-        //        aim.update();
-//        double error = aim.getXDegrees();
-//        double rhDeg = Math.toDegrees(rh);
-//        //if (Math.abs(error) == 0) {
-//
-//            //hive pose = (57, 60)
-//            double distanceX = 57 - x;
-//            double distanceY = 60 - y;
-//            double radians = Math.atan2(distanceY, distanceX);
-//            error = Math.toDegrees(radians);
-//            double turrDegrees = -522 * pollTurret.getPosition() + 522 / 2;
-//            double errorDegrees1 = (rhDeg + turrDegrees - error) % 360;
-//            double predictedPos01 = (errorDegrees1 - 522 / 2) / -522;
-//            double errorDegrees2 = (errorDegrees1 - 360) % 360;
-//            double predictedPos02 = (errorDegrees2 - 522 / 2) / -522;
-//
-////            if  (predictedPos01 > 1) {
-////                error = errorDegrees2;
-////            }
-////            else if (predictedPos02 < 0) {
-////                error = errorDegrees1;
-////            } else {
-////                if (Math.abs(errorDegrees1) < Math.abs(errorDegrees2)) {
-////                    error = errorDegrees1;
-////                } else {
-////                    error = errorDegrees2;
-////                }
-////            }
-////            if (Math.abs(errorDegrees1) > Math.abs(errorDegrees2)) {
-////                error = errorDegrees2;
-////            } else {
-////                error = errorDegrees1;
-////            }
-//
-//            if(predictedPos01 < 1 && predictedPos01 > 0) { //only works on left
-//                error = errorDegrees1;
-//            }
-//            else {
-//                error = errorDegrees2;
-//            }
-////            if (errorDegrees1.abs() < errorDegrees2.abs()) {
-////                error = 1;
-////            } else {
-////                error = -1;
-////            }
-////            //getPose and do arctan(x/y)
-        //}
-
-        //Xdegrees is relative to the april tag
-        //if(aprilTagIsSeen)
-        //straight - xDegrees
-        //Pose aprilPose = new Pose(xCoord, yCoord, );
-        // if negative move to the left
-        // if positive move to the right
-        //0.0005, 7
-//            if (Math.abs(error) < 5) {
-//                k_p = 0.0005;
-//            }
         double movement = k_p * error;
 
         double pos = pollTurret.getPosition() + movement;
@@ -467,14 +442,19 @@ public class LauncherPackage {
         }
 
         if(gamepad.backWasPressed()) {
-            telemetry.clear();
-            if(!aim.hiveOriginalPose().isEmpty()) {
-                telemetry.addData("I just saw: ", aim.hiveOriginalPose());
-            }
+            //telemetry.clear();
+
+
+
+
+            //    telemetry.addData("I just saw nothing: ", aim.idSeen());
+
+            //telemetry.update();
         }
 
 
         telemetry.addLine("launcher.update");
+        telemetry.addData("I just saw: ", aim.idSeen());
         telemetry.addData("pollTurret position: ", "%.2f", pollTurret.getPosition());
         telemetry.addData("nectTurret position: ", "%.2f", nectTurret.getPosition());
         telemetry.addData("Nectar velocity: ", "%.0f", nectarvelocity);
